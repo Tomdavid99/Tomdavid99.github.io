@@ -8,25 +8,12 @@
 <head>
     <title>Tom Thankachan Portfolio</title>
     <meta charset="utf-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1, user-scalable=no" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
     <link rel="stylesheet" href="assets/css/main.css" />
     <noscript><link rel="stylesheet" href="assets/css/noscript.css" /></noscript>
     <style>
-        /* Style the video container */
-        .video-container {
-            position: relative;
-            width: 900px; /* Set width to 16:9 aspect ratio */
-            height: 500px; /* Set height to 16:9 aspect ratio */
-            margin: 0 auto; /* Center the video */
-            overflow: hidden;
-        }
-
-        /* Style the video */
-        video {
-            width: 100%;
-            height: 100%;
-            object-fit: center; /* Cover the entire container while maintaining aspect ratio */
-        }
+        .video-container { width: 100%; max-width: 900px; margin: 0 auto; }
+        .video-container video { display: block; width: 100%; height: auto; }
     </style>
 </head>
 <body class="is-preload">
@@ -36,31 +23,24 @@
 
     <!-- Intro -->
     <div id="intro">
-        <h1>Tom Thankachan Portfolio</h1>
+        <h1>Tom Thankachan</h1>
+        <p>Aspiring data analyst working with SQL, Python, Excel and Power BI.
+            Explore my projects below, or <a href="https://www.linkedin.com/in/tom-david-thankachan-aa0829232/">get in touch on LinkedIn</a>.</p>
         <div class="video-container">
-            <video id="MyPortfilio" autoplay>
+            <video id="MyPortfolio" autoplay muted playsinline controls>
                 <source src="Media.mp4" type="video/mp4">
             </video>
         </div>
         <script>
-            // Get the video element
-            var video = document.getElementById("MyPortfilio");
-            function playVideo() {
-                var rect = video.getBoundingClientRect();
-                var windowHeight = window.innerHeight || document.documentElement.clientHeight;
-                // If the video is in the viewport
-                if (rect.top >= 0 && rect.bottom <= windowHeight) {
-                    video.play();
+            // Play the video while at least half of it is on screen
+            var video = document.getElementById("MyPortfolio");
+            new IntersectionObserver(function (entries) {
+                if (entries[0].intersectionRatio >= 0.5) {
+                    video.play().catch(function () {});
                 } else {
                     video.pause();
                 }
-            }
-
-            // Call the function on scroll
-            window.addEventListener("scroll", playVideo);
-
-            // Call the function on page load
-            window.addEventListener("load", playVideo);
+            }, { threshold: 0.5 }).observe(video);
         </script>
     </div>
     <nav id="nav">
@@ -78,125 +58,84 @@
     <!-- Main -->
     <div id="main">
 
-            <article>
-                <header class="major">
-                    <h2> Websrcaping using Python BeautifulSoup</h2>
-                    <a href="https://github.com/Andrew-Lee-A/Webinar_Tracker/blob/scrapper/Webscrapper_2.py" class="image fit"><img src="images/4458178.jpg"/></a>
-                    <p>In this scraped i have used BeautifulSoup4(BS4)whcih is a framework that is built into Python.
-                        BS4 is great frame that allows user to grab content from the web and store that content.
-                        For the base of this project used BS4 for grab text based content from the engineeringnz.org
-                        and cleaned and stored the content into rows and coloumns in a table format the use of Python's Pandas.
-                        This project was conduct with a group of 4 people and i was in charge of scraping the content.
-                    </p>
-                </header>
-
-                <ul class="actions special">
-                    <li><a href="https://github.com/Andrew-Lee-A/Webinar_Tracker/blob/scrapper/Webscrapper_2.py" class="button large">View Project</a></li>
-                </ul>
-            </article>
-
-            <article class="post">
-                <header>
-                    <h2> Dr.-Semmelweis-and-the-Discovery-of-Handwashing</h2>
-                    <a href="https://github.com/Tomdavid99/GP/blob/Dr.-Semmelweis-and-the-Discovery-of-Handwashing-%E2%80%94-DataLab/notebook.ipynb" class="image fit"><img src="images/download.jpg"/></a>
-                    <p>The DataCamp project "Discovery of Handwashing" recounts Dr. Ignaz Semmelweis's pivotal discovery regarding the importance of handwashing in preventing disease spread. 
-                        Through data analysis and narrative, it explores how Semmelweis connected hand hygiene to reduced hospital mortality rates. 
-                        The project highlights the historical context, Semmelweis's methods, and the enduring impact of his findings on modern medicine. 
-                        It emphasizes the significance of data-driven insights in healthcare and underscores the profound implications of simple hygiene practices.
-                    </p>
-                </header>
-
-                <ul class="actions special">
-                    <li><a href="https://github.com/Andrew-Lee-A/Webinar_Tracker/blob/scrapper/Webscrapper_2.py" class="button large">View Project</a></li>
-                </ul>
-            </article>
-
-            <!-- Posts -->
-            <section class="posts">
-                <article>
-                    <header>
-                        <h2>Database Exploration with SQL Server</h2>
-                        <a href="https://github.com/Tomdavid99/project" class="image fit"><img src="images/images.png" alt="" /></a>
-                        <p>This project consits of exploring the Covid-19 dataset. The link for the dataset can be found on a ourworldindata organisation page
-                            and nagivating to covid-deaths you will findthe dataset there. clicking the link will take you the pages also.
-                        </p>
-
-                    </header>
-                    <ul class="actions special">
-                        <li><a href="https://github.com/Tomdavid99/project" class="button">View Project </a></li>
-                    </ul>
-                </article>
-
-                <article>
-                    <header>
-                        <h2>Data Professional Breakdown with Power BI</h2>
-                        <a href="https://app.powerbi.com/groups/me/reports/70d23a36-0a00-4743-939e-d22a44ffec9c/ReportSection" class="image fit"><img src="images/Screenshot 2023-02-02 204956.jpg" alt="" /></a>
-                        <p> This data is a breakdown of a survey that was conducted by Alex The Analyst, the data is stored in a excel spreadsheet.
-                            The spreadsheet contains information which are answers to a unique set of questions. For example
-                            "What is your most current title","What is your current salary", "What industry do you work in" and
-                            "What is your favourite Programming Language". These are just a few example of the questions in the spreadsheet.
-                        </p>
-
-                    </header>
-                    <ul class="actions special">
-                        <li><a href="https://app.powerbi.com/groups/me/reports/70d23a36-0a00-4743-939e-d22a44ffec9c/ReportSection" class="button">View Project </a></li>
-                    </ul>
-                </article>
-
-                <article>
-                    <header>
-                        <h2>Data Exploration / Regression Analysis </h2>
-                        <a href="https://github.com/Tomdavid99/AirQuality" class="image fit"><img src="images/AirQualitySummary.jpg" alt="" /></a>
-                        <p>For the purpose of the Data Exploration and Regression Analysis, I have chosen to work with Air Quality in Italy Dataset the UCI Machine Learning Repository have provided the dataset.
-                            The quality of the air is assessed by using five different type of metal oxide chemical embedded in an Air Quality Chemical Multisensory Device.
-                            These devices have placed in areas where there is significant amount of pollution throughout the cites of Italy.
-                            The data that is stored in the spreadsheet has been collected from March 2004 to February 2005.
-                        </p>
-                    </header>
-                    <ul class="actions special">
-                        <li><a href="https://github.com/Tomdavid99/AirQuality" class="button">View Project </a></li>
-                    </ul>
-                </article>
-
-                <article>
-                    <header>
-                        <h2> Investment Analysis</h2>
-                        <a href="https://github.com/Tomdavid99/Investment-Analysis"class="image fit"><img src="images/Y0JRUyjL0a4yg4Fmv28Y.jpg" alt=""/></a>
-                        <p>I had to write a report in which you analyse a company listed on the NZ stock exchange (NZX). Write
-                            as if you are an investment analyst offering a recommendation to an interested person. I was allocated to analyse
-                            the Steel and Tube Holding (STU) company which was listed on the New Zealand Stock. In order to complete the
-                            Investment Analysis I had calculate the marketing values such as the
-                            Return of Equity (ROE), Market to Book ratio (M2B), Earning Per Shares(EPS) and the Price-to-Earning-Ratio (P/E ratio). Which was all calculated using
-                            Microsoft Excel and the values provided by the NZX stock exchange.
-                        </p>
-                    </header>
-                    <ul class="actions special">
-                        <li><a href="https://github.com/Tomdavid99/Investment-Analysis" class="button">View Project </a></li>
-                    </ul>
-                </article>
-                   <article>
-    <header>
+<article>
+    <header class="major">
         <h2>Food Parcel Outcome Reporting</h2>
-        <a href="https://github.com/Tomdavid99/Food-Parcel-Reporting" class="image fit"><img src="images/food-parcel-thumbnail.jpg" alt="Sample food parcel report charts"/></a>
-        <p>I designed an outcome tool and reporting process for a community food parcel service. I built the form
-            (assessment details, household size, reasons for support, type of food box and collection outcome) and wrote
-            a SQL Server extract that pivots the form responses into one row per client. I then summarised the results in
-            Excel with charts, using formulas for the counts so the report updates when the data changes.
-            All data shown is sample data.
-        </p>
+        <a href="https://view.officeapps.live.com/op/view.aspx?src=https%3A%2F%2Fraw.githubusercontent.com%2FTomdavid99%2FFood-Parcel-Reporting%2Fmain%2FFood_Parcel_Report_Sample_Data.xlsx" class="image fit"><img src="images/food-parcel-thumbnail.jpg" alt="Sample food parcel report charts" /></a>
+        <p>I designed an outcome tool and reporting process for a community food parcel service. I built the form (assessment details, household size, reasons for support, type of food box and collection outcome) and wrote a SQL Server extract that pivots the form responses into one row per client. I then summarised the results in Excel with charts, using formulas for the counts so the report updates when the data changes. All data shown is sample data.</p>
     </header>
     <ul class="actions special">
-        <li><a href="https://view.officeapps.live.com/op/view.aspx?src=https%3A%2F%2Fraw.githubusercontent.com%2FTomdavid99%2FFood-Parcel-Reporting%2Fmain%2FFood_Parcel_Report_Sample_Data.xlsx" class="button" target="_blank" rel="noopener">View Project </a></li>
+        <li><a href="https://view.officeapps.live.com/op/view.aspx?src=https%3A%2F%2Fraw.githubusercontent.com%2FTomdavid99%2FFood-Parcel-Reporting%2Fmain%2FFood_Parcel_Report_Sample_Data.xlsx" class="button large">View Project</a></li>
     </ul>
 </article>
-                <!-- Footer -->
-            </section>
-            <!-- Footer -->
-            <!-- Copyright -->
-            <div id="copyright">
-                <ul><li>&copy; Untitled</li><li>Design: <a href="https://html5up.net">HTML5 UP</a></li></ul>
-            </div>
-        </div>
+
+<section class="posts">
+<article>
+    <header>
+        <h2>Database Exploration with SQL Server</h2>
+        <a href="https://github.com/Tomdavid99/project" class="image fit"><img src="images/images.png" alt="SQL Server project" /></a>
+        <p>I explored the COVID-19 deaths dataset from Our World in Data using SQL Server.</p>
+    </header>
+    <ul class="actions special">
+        <li><a href="https://github.com/Tomdavid99/project" class="button">View Project</a></li>
+    </ul>
+</article>
+<article>
+    <header>
+        <h2>Data Professional Survey with Power BI</h2>
+        <a href="images/Screenshot%202023-02-02%20204956.jpg" class="image fit"><img src="images/Screenshot%202023-02-02%20204956.jpg" alt="Power BI dashboard of the data professional survey" /></a>
+        <p>A Power BI breakdown of a survey of data professionals run by Alex The Analyst. The responses, stored in Excel, cover job title, salary, industry and favourite programming language.</p>
+    </header>
+</article>
+<article>
+    <header>
+        <h2>Data Exploration and Regression Analysis</h2>
+        <a href="https://github.com/Tomdavid99/AirQuality" class="image fit"><img src="images/AirQualitySummary.jpg" alt="Air quality data summary" /></a>
+        <p>I explored and ran regression analysis on the Air Quality dataset from the UCI Machine Learning Repository. It was collected in an Italian city from March 2004 to February 2005, using a multisensor device with five metal oxide chemical sensors.</p>
+    </header>
+    <ul class="actions special">
+        <li><a href="https://github.com/Tomdavid99/AirQuality" class="button">View Project</a></li>
+    </ul>
+</article>
+<article>
+    <header>
+        <h2>Web Scraping with Python and BeautifulSoup</h2>
+        <a href="https://github.com/Andrew-Lee-A/Webinar_Tracker/blob/scrapper/Webscrapper_2.py" class="image fit"><img src="images/4458178.jpg" alt="Web scraping project" /></a>
+        <p>In a team of four, I was responsible for scraping. I used the BeautifulSoup4 library to collect text from engineeringnz.org, then cleaned it and organised it into a table of rows and columns with pandas.</p>
+    </header>
+    <ul class="actions special">
+        <li><a href="https://github.com/Andrew-Lee-A/Webinar_Tracker/blob/scrapper/Webscrapper_2.py" class="button">View Project</a></li>
+    </ul>
+</article>
+<article>
+    <header>
+        <h2>Investment Analysis</h2>
+        <a href="https://github.com/Tomdavid99/Investment-Analysis" class="image fit"><img src="images/Y0JRUyjL0a4yg4Fmv28Y.jpg" alt="Investment analysis project" /></a>
+        <p>Writing as an investment analyst, I prepared a recommendation report on Steel &amp; Tube Holdings (STU), a company listed on the NZX. I calculated return on equity (ROE), market-to-book ratio (M2B), earnings per share (EPS) and price-to-earnings ratio (P/E) in Excel using NZX figures.</p>
+    </header>
+    <ul class="actions special">
+        <li><a href="https://github.com/Tomdavid99/Investment-Analysis" class="button">View Project</a></li>
+    </ul>
+</article>
+<article>
+    <header>
+        <h2>Dr. Semmelweis and the Discovery of Handwashing</h2>
+        <a href="https://github.com/Tomdavid99/GP/blob/Dr.-Semmelweis-and-the-Discovery-of-Handwashing-%E2%80%94-DataLab/notebook.ipynb" class="image fit"><img src="images/download.jpg" alt="Handwashing project" /></a>
+        <p>A DataCamp project analysing how the introduction of handwashing related to hospital mortality rates in Dr. Ignaz Semmelweis's clinics.</p>
+    </header>
+    <ul class="actions special">
+        <li><a href="https://github.com/Tomdavid99/GP/blob/Dr.-Semmelweis-and-the-Discovery-of-Handwashing-%E2%80%94-DataLab/notebook.ipynb" class="button">View Project</a></li>
+    </ul>
+</article>
+</section>
+
+</div>
+
+<div id="copyright">
+    <ul><li>&copy; Tom Thankachan</li><li>Design: <a href="https://html5up.net">HTML5 UP</a></li></ul>
+</div>
+</div>
+
     <!-- Scripts -->
     <script src="assets/js/jquery.min.js"></script>
     <script src="assets/js/jquery.scrollex.min.js"></script>
