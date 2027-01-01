@@ -2,9 +2,9 @@
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Data professional survey breakdown</title>
 <style>
-*{box-sizing:border-box}body{margin:0;background:#f3f2f1;color:#252423;font:14px/1.4 "Segoe UI",system-ui,sans-serif}
+*{box-sizing:border-box}body{margin:0;background:#eef0fb;color:#252423;font:14px/1.4 "Segoe UI",system-ui,sans-serif}
 main{max-width:1200px;margin:auto;padding:12px}a{color:#0f5a9e}
-h1{margin:8px 0;background:#106ebe;color:#fff;text-align:center;font-size:clamp(1.4rem,4vw,2.4rem);padding:12px}
+h1{margin:8px 0;background:linear-gradient(100deg,#106ebe,#5b3cc4 55%,#c2338c);color:#fff;text-align:center;font-size:clamp(1.4rem,4vw,2.4rem);padding:12px}
 h2{font-size:1rem;font-weight:600;margin:0 0 8px}
 label{display:inline-block;margin:0 12px 8px 0}select{font:inherit;padding:6px;margin-left:6px}
 .grid{display:grid;grid-template-columns:repeat(12,1fr);gap:8px}
@@ -16,8 +16,17 @@ section{background:#fff;padding:12px;grid-column:span 12;min-width:0}
 #s3 svg{display:block;width:100%;max-width:220px;margin:0 auto 8px}
 #cols{display:flex;align-items:flex-end;gap:8px;height:230px}.c{flex:1;min-width:0;text-align:center;font-size:12px}.c div{display:flex;flex-direction:column-reverse;gap:1px}.c b{display:block;font-weight:400;overflow:hidden}
 #legend{display:flex;flex-wrap:wrap;gap:4px 12px;margin-top:8px;font-size:12px}#legend i{display:inline-block;width:10px;height:10px;margin-right:4px}
-#map{width:100%;height:auto;display:block}#map path{stroke:#fff;stroke-width:.4}
+#map{width:100%;height:auto;display:block}#map path{stroke:#9fbfbb;stroke-width:.4}
 small{display:block;margin-top:8px;color:#605e5c}
+section{background:var(--t);border-top:6px solid var(--a)}
+section h2{color:var(--d)}
+#s1{--a:#c2338c;--d:#8c1f63;--t:#fce9f4}
+#s2{--a:#118dff;--d:#0a5699;--t:#e6f3ff}
+#s3{--a:#e66c37;--d:#973c12;--t:#fdeee6}
+#s4{--a:#744ec2;--d:#4c2f8c;--t:#f0eafc}
+#s5{--a:#0f9b8e;--d:#08665d;--t:#e2f5f3}
+select{border:2px solid #5b3cc4;border-radius:4px;background:#fff}
+a{color:#5b3cc4}
 </style></head><body><main>
 <a href="index.html#powerbi">Back to portfolio</a>
 <h1>Data Professional Survey Breakdown</h1>
@@ -40,8 +49,8 @@ const group=(r,i)=>r.reduce((m,x)=>((m[x[i]]=m[x[i]]||[]).push(x),m),{});
 const avg=(r,i)=>{const v=r.map(x=>x[i]).filter(x=>x!=null);return v.length?v.reduce((a,b)=>a+b,0)/v.length:null};
 [['All countries',0],['All job titles',1]].forEach(([all,i])=>{F[i].add(new Option(all,''));Object.keys(group(R,i)).sort().forEach(k=>F[i].add(new Option(k,k)));F[i].onchange=draw});
 const toggle=(i,k)=>{F[i].value=F[i].value===k?'':k;draw()};
-function gauge(t,v){const a=Math.PI*(1-(v||0)/10),x=100+80*Math.cos(a),y=100-80*Math.sin(a);
-return '<h2>Happiness with '+t+'</h2><svg viewBox="0 0 200 118" role="img" aria-label="'+(v==null?'No data':v.toFixed(2)+' out of 10')+'"><path d="M20 100A80 80 0 0 1 180 100" fill="none" stroke="#edebe9" stroke-width="28"/>'+(v?'<path d="M20 100A80 80 0 0 1 '+x+' '+y+'" fill="none" stroke="#118dff" stroke-width="28"/>':'')+'<text x="100" y="98" text-anchor="middle" font-size="28">'+(v==null?'-':v.toFixed(2))+'</text><text x="20" y="117" text-anchor="middle" font-size="12">0</text><text x="180" y="117" text-anchor="middle" font-size="12">10</text></svg>'}
+function gauge(t,v,c){const a=Math.PI*(1-(v||0)/10),x=100+80*Math.cos(a),y=100-80*Math.sin(a);
+return '<h2>Happiness with '+t+'</h2><svg viewBox="0 0 200 118" role="img" aria-label="'+(v==null?'No data':v.toFixed(2)+' out of 10')+'"><path d="M20 100A80 80 0 0 1 180 100" fill="none" stroke="#fff" stroke-width="28"/>'+(v?'<path d="M20 100A80 80 0 0 1 '+x+' '+y+'" fill="none" stroke="'+c+'" stroke-width="28"/>':'')+'<text x="100" y="98" text-anchor="middle" font-size="28">'+(v==null?'-':v.toFixed(2))+'</text><text x="20" y="117" text-anchor="middle" font-size="12">0</text><text x="180" y="117" text-anchor="middle" font-size="12">10</text></svg>'}
 function draw(){const pick=skip=>R.filter(x=>F.every((f,i)=>i===skip||!f.value||x[i]===f.value));const r=pick(-1);
 $('#n').textContent=r.length+' responses'+(r.length?'':'. Choose a different country or job title.');
 const tree=$('#tree');tree.innerHTML='';const byC=group(pick(0),0);
@@ -52,11 +61,11 @@ b.innerHTML=l.data.k+'<br>'+l.data.v;b.title=l.data.k+': '+l.data.v;b.onclick=()
 const s=Object.entries(group(pick(1),1)).map(([k,v])=>[k,avg(v,3),v.length]).sort((a,b)=>b[1]-a[1]),top=Math.max(1,...s.map(d=>d[1]));
 $('#sal').innerHTML=s.map(([k,v,n])=>'<button class="bar" data-k="'+k+'" style="opacity:'+(F[1].value&&F[1].value!==k?.35:1)+'"><span>'+k+' ('+n+')</span><span><i style="width:'+v/top*100+'%;background:'+C[k]+'"></i></span><span>'+v.toFixed(1)+'</span></button>').join('');
 document.querySelectorAll('.bar').forEach(b=>b.onclick=()=>toggle(1,b.dataset.k));
-$('#g1').innerHTML=gauge('work/life balance',avg(r,5));$('#g2').innerHTML=gauge('salary',avg(r,4));
+$('#g1').innerHTML=gauge('work/life balance',avg(r,5),'#0f9b8e');$('#g2').innerHTML=gauge('salary',avg(r,4),'#e66c37');
 const L=Object.entries(group(r,2)).sort((a,b)=>b[1].length-a[1].length),m=L.length?L[0][1].length:1;
 $('#cols').innerHTML=L.map(([k,v])=>'<div class="c"><span>'+v.length+'</span><div>'+Object.keys(C).map(t=>{const n=v.filter(x=>x[1]===t).length;return n?'<i title="'+k+', '+t+': '+n+'" style="height:'+n/m*180+'px;background:'+C[t]+'"></i>':''}).join('')+'</div><b>'+k+'</b></div>').join('');
 const M=group(r.filter(x=>x[6]),6);
-document.querySelectorAll('#map path').forEach(p=>{const n=(M[p.dataset.n]||[]).length;p.style.fill=n?['#b7d3f6','#5598e7','#2a78d6','#0d366b'][[5,20,100].filter(t=>n>=t).length]:'#e4e3df';p.dataset.v=n})}
+document.querySelectorAll('#map path').forEach(p=>{const n=(M[p.dataset.n]||[]).length;p.style.fill=n?['#8fd6cd','#3cb4a6','#0f8a7e','#064b44'][[5,20,100].filter(t=>n>=t).length]:'#fff';p.dataset.v=n})}
 $('#legend').innerHTML=Object.entries(C).map(([k,c])=>'<span><i style="background:'+c+'"></i>'+k+'</span>').join('');
 for(const e of['pointerover','click'])$('#map').addEventListener(e,v=>{const p=v.target;if(p.dataset.n)$('#tip').textContent=p.dataset.n+': '+p.dataset.v+' responses'});
 addEventListener('resize',draw);draw();
