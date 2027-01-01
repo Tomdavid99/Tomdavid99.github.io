@@ -49,6 +49,7 @@ nav a{border-left:6px solid var(--a);padding-left:12px}
 main section:nth-of-type(2)>h2{color:#1f4f8a}
 footer{background:linear-gradient(120deg,#0f3d4c,#6b2f7d)}
 @media (max-width:760px){.row{padding:20px 16px}}
+#nlp{--a:#5b3cc4;--d:#3f278f;--t:#ece9fc}nav a[href="#nlp"]{--a:#5b3cc4}
 </style>
 </head>
 <body>
@@ -58,7 +59,7 @@ footer{background:linear-gradient(120deg,#0f3d4c,#6b2f7d)}
     <p>Aspiring data analyst working with SQL, Python, Excel and Power BI.</p>
     <a class="btn main" href="https://www.linkedin.com/in/tom-david-thankachan-aa0829232/">Contact me on LinkedIn</a><a class="btn" href="https://github.com/Tomdavid99">GitHub</a>
   </div>
-  <nav aria-label="Projects"><ul><li><a href="#food"><span>Food parcel reporting</span><small>SQL Server, Excel</small></a></li><li><a href="#sql"><span>COVID-19 data in SQL</span><small>SQL Server</small></a></li><li><a href="#powerbi"><span>Data professional survey</span><small>Power BI, Excel</small></a></li><li><a href="#air"><span>Air quality regression</span><small>Regression analysis</small></a></li><li><a href="#scraping"><span>Web scraping</span><small>Python, pandas</small></a></li><li><a href="#investment"><span>NZX investment analysis</span><small>Excel</small></a></li><li><a href="#handwashing"><span>Handwashing and mortality</span><small>DataCamp project</small></a></li></ul></nav>
+  <nav aria-label="Projects"><ul><li><a href="#food"><span>Food parcel reporting</span><small>SQL Server, Excel</small></a></li><li><a href="#sql"><span>COVID-19 data in SQL</span><small>SQL Server</small></a></li><li><a href="#powerbi"><span>Data professional survey</span><small>Power BI, Excel</small></a></li><li><a href="#air"><span>Air quality regression</span><small>Regression analysis</small></a></li><li><a href="#nlp"><span>Review sentiment analysis</span><small>NLP, JavaScript</small></a></li><li><a href="#scraping"><span>Web scraping</span><small>Python, pandas</small></a></li><li><a href="#investment"><span>NZX investment analysis</span><small>Excel</small></a></li><li><a href="#handwashing"><span>Handwashing and mortality</span><small>DataCamp project</small></a></li></ul></nav>
 </div></header>
 <main class="wrap">
 <section>
@@ -83,6 +84,10 @@ footer{background:linear-gradient(120deg,#0f3d4c,#6b2f7d)}
 <article class="row" id="air">
   <a class="shot" href="https://github.com/Tomdavid99/AirQuality" tabindex="-1" aria-hidden="true"><img src="images/AirQualitySummary.jpg" alt="" loading="lazy"></a>
   <div><h3>Data Exploration and Regression Analysis</h3><p class="tools">Regression analysis</p><p>I explored and ran regression analysis on the Air Quality dataset from the UCI Machine Learning Repository. It was collected in an Italian city using a multisensor device with five metal oxide chemical sensors. My regression predicts absolute humidity from readings taken between 10 March and 1 May 2004. The interactive web version was built with JavaScript.</p><a class="go" href="https://github.com/Tomdavid99/AirQuality">View the code</a><br><a class="go" href="air-quality.html">Explore the report</a></div>
+</article>
+<article class="row" id="nlp">
+  <a class="shot" href="nlp-sentiment.html" tabindex="-1" aria-hidden="true"><img src="images/nlp-sentiment.jpg" alt="" loading="lazy"></a>
+  <div><h3>Review Sentiment Analysis</h3><p class="tools">Natural language processing, JavaScript</p><p>Type a review and watch it move through cleaning, tokenising, stemming and a Naive Bayes model to a positive or negative result. It is trained on 3,000 labelled review sentences and was 83% accurate on sentences it had not seen.</p><a class="go" href="nlp-sentiment.html">Try it yourself</a></div>
 </article>
 <article class="row" id="scraping">
   <a class="shot" href="https://github.com/Andrew-Lee-A/Webinar_Tracker/blob/scrapper/Webscrapper_2.py" tabindex="-1" aria-hidden="true"><img src="images/4458178.jpg" alt="" loading="lazy"></a>
