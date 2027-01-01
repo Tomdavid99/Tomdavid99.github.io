@@ -1,0 +1,56 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Heading scraper</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f2edfc;color:#1a1430;font:16px/1.5 system-ui,sans-serif}
+main{max-width:860px;margin:auto;padding:16px}a{color:#523391}
+h1{margin:10px 0;padding:24px 16px;text-align:center;color:#fff;background:linear-gradient(100deg,#523391,#7a52c7 55%,#c2338c);font-size:clamp(1.5rem,4vw,2.4rem)}
+section{background:#fff;border-top:6px solid #7a52c7;padding:16px;margin:14px 0}h2{margin:0 0 8px;font-size:1.15rem}
+input,textarea{width:100%;font:inherit;padding:10px;border:2px solid #7a52c7}
+button{font:inherit;font-weight:700;padding:10px 18px;margin:8px 8px 0 0;border:2px solid #523391;background:#523391;color:#fff;cursor:pointer}
+button.alt{background:#fff;color:#523391}button:disabled{opacity:.5}summary{cursor:pointer;margin-top:12px}
+.wrap{overflow-x:auto}table{width:100%;border-collapse:collapse;margin-top:10px}td,th{text-align:left;padding:7px;border-bottom:1px solid #ddd;vertical-align:top;overflow-wrap:anywhere}th{background:#ede5fb}
+pre{overflow-x:auto;background:#1a1430;color:#fff;padding:12px;font-size:.85rem}small{display:block;color:#5a5270;margin:14px 0}
+</style></head><body><main>
+<a href="index.html#scraping">Back to portfolio</a>
+<h1>Heading scraper</h1>
+<p>Enter a web page address and get its headings back in a table.</p>
+<section>
+<form id="f"><label for="u">Web page address</label><input id="u" type="text" inputmode="url" placeholder="https://en.wikipedia.org/wiki/Web_scraping" autocomplete="off"><button id="go">Get headings</button></form>
+<details id="alt"><summary>Link not working? Paste the page's HTML instead</summary>
+<textarea id="h" rows="6" aria-label="Page HTML" placeholder="On the page, view its source, copy all of it and paste it here"></textarea><button type="button" id="paste">Get headings from HTML</button></details>
+<p id="status" role="status"></p>
+</section>
+<section id="results" hidden><h2>Headings found</h2><button class="alt" id="csv">Download as CSV</button>
+<div class="wrap"><table><thead><tr><th>#</th><th>Level</th><th>Heading</th></tr></thead><tbody id="rows"></tbody></table></div></section>
+<section><h2>How this works</h2><p>The page's HTML is read and every heading tag, from h1 to h6, is listed in the order it appears. This live tool uses JavaScript. In Python with BeautifulSoup, the same step looks like this:</p>
+<pre>import requests
+from bs4 import BeautifulSoup
+
+html = requests.get(url, timeout=10).text
+soup = BeautifulSoup(html, "html.parser")
+for tag in soup.find_all(["h1", "h2", "h3", "h4", "h5", "h6"]):
+    print(tag.name, tag.get_text(" ", strip=True))</pre></section>
+<small>If a site does not allow the browser to read it directly, the address you enter is sent to a public relay service (allorigins.win) to fetch the page. Do not enter private or sign-in links. Headings added by scripts after a page loads will not appear. Check a site's terms before scraping it.</small>
+</main><script>
+const $=q=>document.querySelector(q);let found=[];
+function parse(html){const doc=new DOMParser().parseFromString(html,'text/html');
+return[...doc.querySelectorAll('h1,h2,h3,h4,h5,h6')].map(e=>[e.tagName.toLowerCase(),e.textContent.replace(/\s+/g,' ').trim()]).filter(r=>r[1])}
+function show(list){found=list;$('#results').hidden=!list.length;
+$('#rows').replaceChildren(...list.map((r,i)=>{const tr=document.createElement('tr');for(const v of[i+1,...r]){const td=document.createElement('td');td.textContent=v;tr.append(td)}return tr}));
+$('#status').textContent=list.length?'Found '+list.length+' heading'+(list.length===1?'':'s')+'.':'No headings found on that page.'}
+async function get(url){const c=new AbortController(),t=setTimeout(()=>c.abort(),15000);
+try{const r=await fetch(url,{signal:c.signal});if(!r.ok)throw new Error(r.status);return await r.text()}finally{clearTimeout(t)}}
+$('#f').onsubmit=async e=>{e.preventDefault();let v=$('#u').value.trim(),url;show([]);
+if(!v){$('#status').textContent='Enter a web page address first.';return}
+if(!/^[a-z][a-z0-9+.-]*:\/\//i.test(v))v='https://'+v;
+try{url=new URL(v);if(!/^https?:$/.test(url.protocol)||!url.hostname.includes('.'))throw 0}catch{$('#status').textContent='That does not look like a web address.';return}
+$('#go').disabled=true;$('#status').textContent='Fetching the page…';
+let html;try{html=await get(url.href)}catch{try{$('#status').textContent='Trying the relay service…';html=await get('https://api.allorigins.win/raw?url='+encodeURIComponent(url.href))}catch{}}
+$('#go').disabled=false;
+if(html===undefined){$('#status').textContent='Could not fetch that page. Paste its HTML below instead.';$('#alt').open=true;return}
+show(parse(html))};
+$('#paste').onclick=()=>show(parse($('#h').value));
+$('#csv').onclick=()=>{const q=v=>{v=String(v);if(/^[=+\-@]/.test(v))v="'"+v;return'"'+v.replace(/"/g,'""')+'"'};
+const a=document.createElement('a');a.href=URL.createObjectURL(new Blob(['\ufeff'+[['Number','Level','Heading'],...found.map((r,i)=>[i+1,...r])].map(r=>r.map(q).join(',')).join('\r\n')],{type:'text/csv'}));a.download='headings.csv';a.click()};
+</script></body></html>
