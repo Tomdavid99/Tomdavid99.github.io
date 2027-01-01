@@ -41,18 +41,32 @@ return[...doc.querySelectorAll('h1,h2,h3,h4,h5,h6')].map(e=>[e.tagName.toLowerCa
 const str=v=>{if(v==null||typeof v==='object')return'';return new DOMParser().parseFromString(String(v),'text/html').documentElement.textContent.trim()};
 const dur=v=>{v=str(v);const m=v.match(/^P(?:T)?(?:(\d+)H)?(?:(\d+)M)?(?:\d+S)?$/i);if(!m||!(m[1]||m[2]))return v;const t=(+m[1]||0)*60+(+m[2]||0),h=Math.floor(t/60);return(h?h+'h ':'')+(t%60)+'m'};
 const yr=(...v)=>{for(const x of v){const m=str(x).match(/(18|19|20)\d\d/);if(m)return m[0]}return''};
+function listYears(doc,out){if(!out.some(r=>!r[1]))return;
+const known=new Map(),path=u=>{try{return new URL(u,'https://x.invalid').pathname.replace(/\/$/,'')}catch{return''}};
+const walk=(o,d)=>{if(!o||typeof o!=='object'||d>30)return;const y=yr(o.releaseYear?.year??o.releaseYear);
+if(y)for(const k of[o.id,o.titleText?.text,o.title,o.name])if(typeof k==='string'&&k)known.set(k,y);
+Object.values(o).forEach(x=>walk(x,d+1))};
+doc.querySelectorAll('script[type="application/json"]').forEach(x=>{try{walk(JSON.parse(x.textContent),0)}catch{}});
+const paths=new Set(out.map(r=>path(r.url||'')).filter(p=>p.length>1)),links=new Map();
+doc.querySelectorAll('a[href]').forEach(a=>{const p=path(a.getAttribute('href'));if(paths.has(p)){if(!links.has(p))links.set(p,[]);links.get(p).push(a)}});
+for(const r of out){if(r[1])continue;const p=path(r.url||''),id=p.split('/').pop();r[1]=known.get(id)||known.get(r[0])||'';
+for(const a of r[1]?[]:links.get(p)||[]){let el=a.parentElement;for(let i=0;el&&i<8&&!r[1];i++,el=el.parentElement){
+if([...el.querySelectorAll('a[href]')].some(x=>{const q=path(x.getAttribute('href'));return q!==p&&paths.has(q)}))break;
+for(const leaf of el.querySelectorAll('span,div,p,td,time,small')){const m=!leaf.children.length&&leaf.textContent.trim().match(/^\(?((?:18|19|20)\d\d)\)?$/);if(m){r[1]=m[1];break}}}
+if(r[1])break}}}
 function details(html){const doc=new DOMParser().parseFromString(html,'text/html'),out=[],seen=new Set();
 const walk=(o,depth)=>{if(!o||typeof o!=='object'||depth>8)return;if(Array.isArray(o)){o.forEach(x=>walk(x,depth+1));return}
 const type=[].concat(o['@type']||[]).join(', '),r=o.aggregateRating;
 if(/Movie|TVSeries|TVEpisode|VideoObject|Recipe|Book|Product|MusicRecording|Event|Course|CreativeWork|Game/.test(type)&&str(o.name)){
 const row=[str(o.name),yr(o.datePublished,o.dateReleased,o.releaseDate,[].concat(o.releasedEvent||[])[0]?.startDate,o.startDate,o.copyrightYear,o.dateCreated,o.uploadDate,(str(o.name).match(/\((?:18|19|20)\d\d\)/)||[''])[0]),dur(o.duration||o.totalTime||o.timeRequired),
 r&&str(r.ratingValue)?str(r.ratingValue)+(str(r.bestRating)?' / '+str(r.bestRating):''):'',type];
-if(!seen.has(row.join('|'))){seen.add(row.join('|'));out.push(row)}}
+if(!seen.has(row.join('|'))){seen.add(row.join('|'));row.url=str(o.url);out.push(row)}}
 for(const k of['@graph','itemListElement','item','mainEntity','hasPart','episode'])walk(o[k],depth+1)};
 doc.querySelectorAll('script[type="application/ld+json"]').forEach(x=>{try{walk(JSON.parse(x.textContent),0)}catch{}});
 const meta=n=>doc.querySelector('meta[property="'+n+'"],meta[name="'+n+'"],meta[itemprop="'+n+'"]')?.content.trim()||'';
 const inTitle=t=>(t.match(/\((?:[^()]*?\s)?((?:18|19|20)\d\d)(?:\s*[–-][^()]*)?\)/)||['',''])[1];
 const pageYear=()=>yr(meta('datePublished'),meta('video:release_date'),meta('music:release_date'),meta('book:release_date'),meta('release_date'),doc.querySelector('[itemprop="datePublished"],[itemprop="dateCreated"]')?.textContent,inTitle(meta('og:title')),inTitle(doc.title),inTitle(doc.querySelector('h1')?.textContent||''),doc.querySelector('.release_date,.releaseYear,.release-year,.year')?.textContent);
+listYears(doc,out);
 if(out.length===1&&!out[0][1])out[0][1]=pageYear();
 if(!out.length){
 const t=meta('og:title')||doc.title.trim();if(t)out.push([t,pageYear(),'','',meta('og:type')||'page'])}
