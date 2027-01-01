@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Heading scraper</title>
+<title>Page scraper</title>
 <style>
 *{box-sizing:border-box}body{margin:0;background:#f2edfc;color:#1a1430;font:16px/1.5 system-ui,sans-serif}
 main{max-width:860px;margin:auto;padding:16px}a{color:#523391}
@@ -13,17 +13,19 @@ button.alt{background:#fff;color:#523391}button:disabled{opacity:.5}summary{curs
 pre{overflow-x:auto;background:#1a1430;color:#fff;padding:12px;font-size:.85rem}small{display:block;color:#5a5270;margin:14px 0}
 </style></head><body><main>
 <a href="index.html#scraping">Back to portfolio</a>
-<h1>Heading scraper</h1>
-<p>Enter a web page address and get its headings back in a table.</p>
+<h1>Page scraper</h1>
+<p>Enter a web page address and get its title, year, duration, rating and headings back in tables.</p>
 <section>
-<form id="f"><label for="u">Web page address</label><input id="u" type="text" inputmode="url" placeholder="https://en.wikipedia.org/wiki/Web_scraping" autocomplete="off"><button id="go">Get headings</button></form>
+<form id="f"><label for="u">Web page address</label><input id="u" type="text" inputmode="url" placeholder="https://en.wikipedia.org/wiki/Web_scraping" autocomplete="off"><button id="go">Get details</button></form>
 <details id="alt"><summary>Link not working? Paste the page's HTML instead</summary>
-<textarea id="h" rows="6" aria-label="Page HTML" placeholder="On the page, view its source, copy all of it and paste it here"></textarea><button type="button" id="paste">Get headings from HTML</button></details>
+<textarea id="h" rows="6" aria-label="Page HTML" placeholder="On the page, view its source, copy all of it and paste it here"></textarea><button type="button" id="paste">Get details from HTML</button></details>
 <p id="status" role="status"></p>
 </section>
+<section id="details" hidden><h2>Page details</h2><button class="alt" id="dcsv">Download details as CSV</button>
+<div class="wrap"><table><thead><tr><th>Title</th><th>Year</th><th>Duration</th><th>Rating</th><th>Type</th></tr></thead><tbody id="drows"></tbody></table></div></section>
 <section id="results" hidden><h2>Headings found</h2><button class="alt" id="csv">Download as CSV</button>
 <div class="wrap"><table><thead><tr><th>#</th><th>Level</th><th>Heading</th></tr></thead><tbody id="rows"></tbody></table></div></section>
-<section><h2>How this works</h2><p>The page's HTML is read and every heading tag, from h1 to h6, is listed in the order it appears. This live tool uses JavaScript. In Python with BeautifulSoup, the same step looks like this:</p>
+<section><h2>How this works</h2><p>Details come from the structured data and title tags that a page publishes. Anything a page does not publish shows as a dash. Every heading tag, from h1 to h6, is also listed in the order it appears. This live tool uses JavaScript. In Python with BeautifulSoup, the same step looks like this:</p>
 <pre>import requests
 from bs4 import BeautifulSoup
 
@@ -36,12 +38,29 @@ for tag in soup.find_all(["h1", "h2", "h3", "h4", "h5", "h6"]):
 const $=q=>document.querySelector(q);let found=[];
 function parse(html){const doc=new DOMParser().parseFromString(html,'text/html');
 return[...doc.querySelectorAll('h1,h2,h3,h4,h5,h6')].map(e=>[e.tagName.toLowerCase(),e.textContent.replace(/\s+/g,' ').trim()]).filter(r=>r[1])}
+const str=v=>{if(v==null||typeof v==='object')return'';return new DOMParser().parseFromString(String(v),'text/html').documentElement.textContent.trim()};
+const dur=v=>{v=str(v);const m=v.match(/^P(?:T)?(?:(\d+)H)?(?:(\d+)M)?(?:\d+S)?$/i);if(!m||!(m[1]||m[2]))return v;const t=(+m[1]||0)*60+(+m[2]||0),h=Math.floor(t/60);return(h?h+'h ':'')+(t%60)+'m'};
+function details(html){const doc=new DOMParser().parseFromString(html,'text/html'),out=[],seen=new Set();
+const walk=(o,depth)=>{if(!o||typeof o!=='object'||depth>8)return;if(Array.isArray(o)){o.forEach(x=>walk(x,depth+1));return}
+const type=[].concat(o['@type']||[]).join(', '),r=o.aggregateRating;
+if(/Movie|TVSeries|TVEpisode|VideoObject|Recipe|Book|Product|MusicRecording|Event|Course|CreativeWork|Game/.test(type)&&str(o.name)){
+const row=[str(o.name),(str(o.datePublished||o.dateCreated||o.startDate||o.uploadDate||o.copyrightYear).match(/(18|19|20)\d\d/)||[''])[0],dur(o.duration||o.totalTime||o.timeRequired),
+r&&str(r.ratingValue)?str(r.ratingValue)+(str(r.bestRating)?' / '+str(r.bestRating):''):'',type];
+if(!seen.has(row.join('|'))){seen.add(row.join('|'));out.push(row)}}
+for(const k of['@graph','itemListElement','item','mainEntity','hasPart','episode'])walk(o[k],depth+1)};
+doc.querySelectorAll('script[type="application/ld+json"]').forEach(x=>{try{walk(JSON.parse(x.textContent),0)}catch{}});
+if(!out.length){const meta=n=>doc.querySelector('meta[property="'+n+'"],meta[name="'+n+'"]')?.content.trim()||'';
+const t=meta('og:title')||doc.title.trim();if(t)out.push([t,(t.match(/\(((18|19|20)\d\d)/)||['',''])[1],'','',meta('og:type')||'page'])}
+return out}
+let info=[];
+function fill(id,list){$(id).replaceChildren(...list.map(r=>{const tr=document.createElement('tr');for(const v of r){const td=document.createElement('td');td.textContent=v===''?'-':v;tr.append(td)}return tr}))}
+function showDetails(list){info=list;$('#details').hidden=!list.length;fill('#drows',list)}
 function show(list){found=list;$('#results').hidden=!list.length;
 $('#rows').replaceChildren(...list.map((r,i)=>{const tr=document.createElement('tr');for(const v of[i+1,...r]){const td=document.createElement('td');td.textContent=v;tr.append(td)}return tr}));
 $('#status').textContent=list.length?'Found '+list.length+' heading'+(list.length===1?'':'s')+'.':'No headings found on that page.'}
 async function get(url){const c=new AbortController(),t=setTimeout(()=>c.abort(),15000);
 try{const r=await fetch(url,{signal:c.signal});if(!r.ok)throw new Error(r.status);return await r.text()}finally{clearTimeout(t)}}
-$('#f').onsubmit=async e=>{e.preventDefault();let v=$('#u').value.trim(),url;show([]);
+$('#f').onsubmit=async e=>{e.preventDefault();let v=$('#u').value.trim(),url;show([]);showDetails([]);
 if(!v){$('#status').textContent='Enter a web page address first.';return}
 if(!/^[a-z][a-z0-9+.-]*:\/\//i.test(v))v='https://'+v;
 try{url=new URL(v);if(!/^https?:$/.test(url.protocol)||!url.hostname.includes('.'))throw 0}catch{$('#status').textContent='That does not look like a web address.';return}
@@ -49,8 +68,11 @@ $('#go').disabled=true;$('#status').textContent='Fetching the page…';
 let html;try{html=await get(url.href)}catch{try{$('#status').textContent='Trying the relay service…';html=await get('https://api.allorigins.win/raw?url='+encodeURIComponent(url.href))}catch{}}
 $('#go').disabled=false;
 if(html===undefined){$('#status').textContent='Could not fetch that page. Paste its HTML below instead.';$('#alt').open=true;return}
-show(parse(html))};
-$('#paste').onclick=()=>show(parse($('#h').value));
-$('#csv').onclick=()=>{const q=v=>{v=String(v);if(/^[=+\-@]/.test(v))v="'"+v;return'"'+v.replace(/"/g,'""')+'"'};
-const a=document.createElement('a');a.href=URL.createObjectURL(new Blob(['\ufeff'+[['Number','Level','Heading'],...found.map((r,i)=>[i+1,...r])].map(r=>r.map(q).join(',')).join('\r\n')],{type:'text/csv'}));a.download='headings.csv';a.click()};
+show(parse(html));showDetails(details(html));summary()};
+function summary(){$('#status').textContent=info.length||found.length?'Found '+info.length+' item'+(info.length===1?'':'s')+' and '+found.length+' heading'+(found.length===1?'':'s')+'.':'Nothing found on that page.'}
+$('#paste').onclick=()=>{show(parse($('#h').value));showDetails(details($('#h').value));summary()};
+function save(name,rows){const q=v=>{v=String(v);if(/^[=+\-@]/.test(v))v="'"+v;return'"'+v.replace(/"/g,'""')+'"'};
+const a=document.createElement('a');a.href=URL.createObjectURL(new Blob(['\ufeff'+rows.map(r=>r.map(q).join(',')).join('\r\n')],{type:'text/csv'}));a.download=name;a.click()}
+$('#csv').onclick=()=>save('headings.csv',[['Number','Level','Heading'],...found.map((r,i)=>[i+1,...r])]);
+$('#dcsv').onclick=()=>save('details.csv',[['Title','Year','Duration','Rating','Type'],...info]);
 </script></body></html>
